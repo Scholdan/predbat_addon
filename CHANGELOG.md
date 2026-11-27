@@ -1,5 +1,12 @@
 # Predbat_addon CHANGELOG
 
+## 1.7.0-dev.6
+
+- Download the combined `Scholdan/batpred:ha/additional-loads-all` testing branch on startup, keeping A+B+C together after the PR split.
+- Handle branch names containing `/` without invalid local ZIP paths or assumptions about GitHub's extracted directory name.
+- Preserve existing `apps.yaml` and `secrets.yaml` when refreshing the source.
+- Stop printing the Supervisor token in startup logs.
+
 ## 1.7.0-dev.4
 
 - Refresh BatPred Dev to pull the latest Scholdan BatPred main branch on restart, including dynamic additional load forecast fixes.

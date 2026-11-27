@@ -2,6 +2,28 @@
 
 This app can be used with Home Assistant to run the Scholdan BatPred dev fork without AppDaemon, or even outside Home Assistant.
 
+## Development source
+
+The Home Assistant add-on downloads
+[`Scholdan/batpred:ha/additional-loads-all`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-all)
+at every startup. This is the combined testing build containing:
+
+- A: named fixed load forecasts.
+- B: draft metered appliance subtraction.
+- C: flexible load scheduling.
+
+These features have separate review PRs, but this add-on continues to run the
+combined build. The fork's `main` branch contains A only.
+
+After updating the add-on repository in Home Assistant, install **BatPred Dev
+1.7.0-dev.6** (or later). Its startup log should show a download URL ending in
+`ha/additional-loads-all.zip`. Subsequent add-on restarts refresh that branch.
+Your existing `apps.yaml` and `secrets.yaml` are retained.
+
+This bootstrap source is separate from Predbat's in-app release selector. Use
+the add-on update/restart path to refresh the combined build; selecting a
+standard upstream release can replace the development code.
+
 ![image](https://github.com/springfall2008/predbat_addon/assets/48591903/50580da1-5110-4711-b740-1c14cc103835)
 
 For Predbat documention see: https://springfall2008.github.io/batpred/
@@ -20,7 +42,7 @@ If you want to buy me a beer then please use Paypal - [tdlj@tdlj.net](mailto:tdl
 
 * Click out of the repository list and refresh the page
 * Scroll down and find BatPred Dev, click on it and click 'Install'
-* Once installed you can click start, it will now download BatPred from the Scholdan dev fork and start it running
+* Once installed you can click start, it will download the combined `ha/additional-loads-all` branch from the Scholdan dev fork and start it running
 * Predbat will error out as you have a Template configuration
 * Navigate to the `batpred-dev` add-on config directory in Home Assistant file editor or via a Samba/SSH mount
 * Edit/replace the `apps.yaml` with the correct completed one as per Predbat documentation
@@ -47,8 +69,8 @@ Predbat can be run on a seperate machine also, you will need a MacOS with Python
 
 * Download the contents of 'https://github.com/Scholdan/predbat_addon/tree/main/batpred-dev' onto your machine
 * You should see Dockerfile.standalone and rootfs directories
-* Download *.py from Predbat repo (https://github.com/Scholdan/batpred/blob/main/apps/predbat/predbat.py) and place the code into rootfs
-* Download apps.yaml from Predbat repo (https://github.com/Scholdan/batpred/blob/main/apps/predbat/config/apps.yaml), place it into rootfs and edit it as per the Predbat documentation
+* Download *.py from Predbat repo (https://github.com/Scholdan/batpred/blob/ha/additional-loads-all/apps/predbat/predbat.py) and place the code into rootfs
+* Download apps.yaml from Predbat repo (https://github.com/Scholdan/batpred/blob/ha/additional-loads-all/apps/predbat/config/apps.yaml), place it into rootfs and edit it as per the Predbat documentation
 * Add `ha_url` / `ha_key` settings into `apps.yaml`.
   * The `ha_url` must be your Home Assistant machine e.g. http://homeassistant.local:8123
   * The `ha_key` must be the persistant key you can generate in Home Assistant in your user/security section

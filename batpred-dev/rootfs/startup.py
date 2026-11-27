@@ -7,7 +7,7 @@ print("Bootstrap Predbat")
 
 root = "/config"
 batpred_repository = "Scholdan/batpred"
-batpred_branch = "main"
+batpred_branch = "ha/additional-loads-all"
 
 
 def copy_tree_contents(source, target, skip_files=None, skip_dirs=None):
@@ -27,11 +27,11 @@ def copy_tree_contents(source, target, skip_files=None, skip_dirs=None):
 if not os.path.exists(root):
     root = "./"
 
-# Download BatPred from the dev fork. This fork currently has no releases, so
-# bootstrap from the main branch archive instead of the GitHub releases API.
-apps_yaml_exists = os.path.exists(root + "/apps.yaml")
+# Download the combined A+B+C build, independently of the narrower PR branches.
+preserved_config = [name for name in ["apps.yaml", "secrets.yaml"] if os.path.exists(os.path.join(root, name))]
 download_url = "https://github.com/{}/archive/refs/heads/{}.zip".format(batpred_repository, batpred_branch)
-save_path = root + "/batpred_{}.zip".format(batpred_branch)
+# A branch name can contain '/', so do not use it as a local filename.
+save_path = os.path.join(root, "batpred.zip")
 print("Downloading Predbat {}".format(download_url))
 
 try:
@@ -47,10 +47,16 @@ if os.path.exists(unzip_root):
     shutil.rmtree(unzip_root)
 os.makedirs(unzip_root)
 shutil.unpack_archive(save_path, unzip_root)
-unzip_path = unzip_root + "/batpred-" + batpred_branch
-predbat_path = unzip_path + "/apps/predbat"
-copy_tree_contents(predbat_path, root, skip_dirs=["config"])
-copy_tree_contents(predbat_path + "/config", root, skip_files=["apps.yaml"] if apps_yaml_exists else [])
+# GitHub normalises branch names in the archive directory; discover it instead
+# of assuming that it matches the ref (especially for slash-containing refs).
+source_paths = [os.path.join(unzip_root, name, "apps", "predbat") for name in os.listdir(unzip_root)]
+source_paths = [path for path in source_paths if os.path.isdir(path)]
+if len(source_paths) != 1:
+    print("Error: Downloaded archive must contain one apps/predbat source directory")
+    sys.exit(1)
+predbat_path = source_paths[0]
+copy_tree_contents(predbat_path, root, skip_files=preserved_config, skip_dirs=["config"])
+copy_tree_contents(os.path.join(predbat_path, "config"), root, skip_files=preserved_config)
 shutil.rmtree(unzip_root)
 
 
