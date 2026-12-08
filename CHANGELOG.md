@@ -1,5 +1,13 @@
 # Predbat_addon CHANGELOG
 
+## 1.7.0-dev.7
+
+- Add the joint heating/battery planning preview from upstream PR #6003 on top of the combined A+B+C source branch.
+- Preserve Climate Scheduler heat/off permission, temperature-unit handling, and all existing additional-load features.
+- Pin the source to a tested commit and display its revision in Predbat's running version.
+- Keep the preview disabled by default; enabling it publishes recommendations without executing heating or proposed battery schedules.
+- Document non-heating load accounting, duplicate-forecast protection, normal comfort reference, and how to disable the trial.
+
 ## 1.7.0-dev.6
 
 - Download the combined `Scholdan/batpred:ha/additional-loads-all` testing branch on startup, keeping A+B+C together after the PR split.

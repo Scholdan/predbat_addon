@@ -1,5 +1,6 @@
 """Exercise the add-on bootstrap with real ZIPs and an isolated config directory."""
 
+import ast
 import contextlib
 import io
 import os
@@ -13,6 +14,7 @@ import zipfile
 
 
 STARTUP = Path(__file__).resolve().parents[1] / "batpred-dev" / "rootfs" / "startup.py"
+REVISION = next(node.value.value for node in ast.parse(STARTUP.read_text()).body if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "batpred_revision" for target in node.targets))
 
 
 class StartupTests(unittest.TestCase):
@@ -31,6 +33,8 @@ class StartupTests(unittest.TestCase):
                 prefix = archive_root + ("/apps/predbat/" if valid else "/not-predbat/")
                 archive.writestr(prefix + "hass.py", "combined runtime\n")
                 archive.writestr(prefix + "additional_load.py", "fixed and flexible loads\n")
+                for module in ("predheat_model", "predheat_battery", "predheat_joint", "predheat_shadow"):
+                    archive.writestr(prefix + module + ".py", "preview module\n")
                 archive.writestr(prefix + "apps.yaml", "top-level default\n")
                 archive.writestr(prefix + "config/apps.yaml", "template config\n")
                 archive.writestr(prefix + "config/secrets.yaml", "template secrets\n")
@@ -51,16 +55,20 @@ class StartupTests(unittest.TestCase):
                         return exc.code, downloads, launch, sleep, output.getvalue()
         return 0, downloads, launch, sleep, output.getvalue()
 
-    def test_combined_branch_and_slash_safe_archive(self):
-        """A slash-containing ref must install without creating a nested archive path."""
+    def test_pinned_combined_preview_archive(self):
+        """One immutable source revision includes the combined features and preview modules."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             code, downloads, launch, sleep, _ = self.run_startup(root)
             self.assertEqual(code, 0)
-            self.assertEqual(downloads[0][0], "https://github.com/Scholdan/batpred/archive/refs/heads/ha/additional-loads-all.zip")
+            self.assertRegex(REVISION, r"^[0-9a-f]{40}$")
+            self.assertEqual(downloads[0][0], f"https://github.com/Scholdan/batpred/archive/{REVISION}.zip")
             self.assertEqual(Path(downloads[0][1]).name, "batpred.zip")
             self.assertEqual((root / "hass.py").read_text(), "combined runtime\n")
             self.assertEqual((root / "additional_load.py").read_text(), "fixed and flexible loads\n")
+            for module in ("predheat_model", "predheat_battery", "predheat_joint", "predheat_shadow"):
+                self.assertEqual((root / (module + ".py")).read_text(), "preview module\n")
+            self.assertEqual((root / "git_version.txt").read_text(), f"ha/additional-loads-joint-heat-preview {REVISION[:12]}\n")
             self.assertEqual((root / "apps.yaml").read_text(), "template config\n")
             self.assertEqual((root / "secrets.yaml").read_text(), "template secrets\n")
             self.assertFalse((root / "unzip").exists())
@@ -89,6 +97,16 @@ class StartupTests(unittest.TestCase):
             self.assertEqual((root / "hass.py").read_text(), "combined runtime\n")
             self.assertEqual((root / "apps.yaml").read_text(), "my config\n")
             self.assertEqual((root / "secrets.yaml").read_text(), "my secrets\n")
+
+    def test_restarts_keep_the_same_pinned_source(self):
+        """Restarting cannot silently advance to an untested branch head."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = self.run_startup(root)
+            second = self.run_startup(root)
+            self.assertEqual(first[0], 0)
+            self.assertEqual(second[0], 0)
+            self.assertEqual(first[1][0][0], second[1][0][0])
 
     def test_missing_source_directory_does_not_launch(self):
         """An invalid archive must not overwrite the cached runtime or launch Predbat."""

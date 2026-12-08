@@ -7,7 +7,8 @@ print("Bootstrap Predbat")
 
 root = "/config"
 batpred_repository = "Scholdan/batpred"
-batpred_branch = "ha/additional-loads-all"
+batpred_revision = "ece34c1f932c89688c100a83f93586720cae806a"
+batpred_build = "ha/additional-loads-joint-heat-preview"
 
 
 def copy_tree_contents(source, target, skip_files=None, skip_dirs=None):
@@ -27,10 +28,9 @@ def copy_tree_contents(source, target, skip_files=None, skip_dirs=None):
 if not os.path.exists(root):
     root = "./"
 
-# Download the combined A+B+C build, independently of the narrower PR branches.
+# Use one tested revision on every startup, rather than following a moving branch.
 preserved_config = [name for name in ["apps.yaml", "secrets.yaml"] if os.path.exists(os.path.join(root, name))]
-download_url = "https://github.com/{}/archive/refs/heads/{}.zip".format(batpred_repository, batpred_branch)
-# A branch name can contain '/', so do not use it as a local filename.
+download_url = "https://github.com/{}/archive/{}.zip".format(batpred_repository, batpred_revision)
 save_path = os.path.join(root, "batpred.zip")
 print("Downloading Predbat {}".format(download_url))
 
@@ -57,6 +57,8 @@ if len(source_paths) != 1:
 predbat_path = source_paths[0]
 copy_tree_contents(predbat_path, root, skip_files=preserved_config, skip_dirs=["config"])
 copy_tree_contents(os.path.join(predbat_path, "config"), root, skip_files=preserved_config)
+with open(os.path.join(root, "git_version.txt"), "w") as version_file:
+    version_file.write("{} {}\n".format(batpred_build, batpred_revision[:12]))
 shutil.rmtree(unzip_root)
 
 

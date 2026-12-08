@@ -4,25 +4,96 @@ This app can be used with Home Assistant to run the Scholdan BatPred dev fork wi
 
 ## Development source
 
-The Home Assistant add-on downloads
-[`Scholdan/batpred:ha/additional-loads-all`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-all)
-at every startup. This is the combined testing build containing:
+BatPred Dev **1.7.0-dev.7** downloads a pinned revision of
+[`Scholdan/batpred:ha/additional-loads-joint-heat-preview`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-preview)
+at startup. It retains the combined testing build containing:
 
 - A: named fixed load forecasts.
 - B: draft metered appliance subtraction.
 - C: flexible load scheduling.
+- The opt-in joint heating/battery planning preview from upstream PR #6003.
 
 These features have separate review PRs, but this add-on continues to run the
 combined build. The fork's `main` branch contains A only.
 
-After updating the add-on repository in Home Assistant, install **BatPred Dev
-1.7.0-dev.6** (or later). Its startup log should show a download URL ending in
-`ha/additional-loads-all.zip`. Subsequent add-on restarts refresh that branch.
-Your existing `apps.yaml` and `secrets.yaml` are retained.
+After refreshing the app repository in Home Assistant, install **BatPred Dev
+1.7.0-dev.7**. The startup download URL contains the pinned commit, and Predbat's
+version includes `ha/additional-loads-joint-heat-preview` and its short revision.
+Restarting this app version uses the same revision. Your existing `apps.yaml` and
+`secrets.yaml` are retained, and the preview stays off until explicitly enabled.
+The tested source revision is
+[`ece34c1f932c89688c100a83f93586720cae806a`](https://github.com/Scholdan/batpred/commit/ece34c1f932c89688c100a83f93586720cae806a).
 
 This bootstrap source is separate from Predbat's in-app release selector. Use
 the add-on update/restart path to refresh the combined build; selecting a
 standard upstream release can replace the development code.
+Keep Predbat's in-app automatic updates off while testing this pinned dev build.
+
+## Joint heating preview trial
+
+This trial compares heating schedules with fresh battery optimisations. It does
+not send heating commands, change your Home Assistant heating automation, or
+execute the suggested battery windows. Ordinary battery operation still uses
+the native thermostat heating forecast. It is an aggregate thermal model, not
+an independently validated model of every room or floor slab.
+
+1. Update the app and confirm its pinned revision in the startup log/version.
+2. Keep the existing calibrated `predheat:` parameters and sensor connections.
+3. Ensure historical household demand excludes heat-pump consumption. Keep EV,
+   metered-load and DHW exclusions non-overlapping; do not subtract a whole
+   heat-pump meter and its DHW contribution twice.
+4. Remove **only** `predheat.heat_energy$external` (or its custom-prefix equivalent)
+   from `load_forecast`. If it was the only entry, use `load_forecast: []`. The
+   joint adapter adds native heating internally, exactly once; it rejects this
+   explicit duplicate. Keep other forecast and additional-load settings.
+5. Add the opt-in settings under the existing `predheat:` block:
+
+   ```yaml
+   predheat:
+     # Keep the existing sensors and thermal-model settings here.
+     joint_planning: true
+     joint_load_is_non_heating: true
+     joint_max_evaluations: 16
+     joint_max_seconds: 15
+   ```
+
+   `joint_load_is_non_heating` is an assertion about the prepared inputs, not an
+   automatic meter disaggregation feature. The default comfort margins are
+   0.5 degrees below and 1.5 degrees above the reference schedule, with native
+   transition feasibility retained. These are preview constraints, not new
+   physical thermostat targets. Keep terminal room/water reserves at their
+   defaults initially; do not relax them just to obtain a cheaper result.
+
+   If the current target schedule includes price-driven boosts, an optional
+   `joint_comfort_temperature` can supply the normal aggregate comfort reference
+   in Celsius, rather than treating those boosts as mandatory comfort. Choose
+   that reference for the model being used; it is not a per-room comfort setting.
+6. Leave `switch.predbat_predheat_enable` enabled. Allow Predbat's normal
+   configuration reload to complete, then inspect `predheat.joint_plan` in
+   Home Assistant or Predbat's Entities view.
+
+Inspect `shadow_only`, `generated_at`, `baseline_comparable`, `baseline_metric`,
+`metric`, `termination`, evaluation counts, and the `results` temperatures and
+heating kWh. Proposed battery windows are before execution clipping, not commands.
+Charts are downsampled; the internal calculation remains at five-minute steps.
+`no_feasible_schedule_in_search` is an honest bounded-search result, not evidence
+that comfort is impossible or a reason to raise targets. Check model calibration
+and terminal reserves first. The time limit is checked between trials, so one
+battery optimisation can take longer than the soft budget.
+
+Climate Scheduler `off` intervals remain off in every trial, including during
+smart-thermostat preheat. The preview therefore respects the existing Save plan;
+it does not replace price phases, implement percentile rules, or control valves.
+Compare predicted room/water behaviour with actual temperature and energy history
+before considering a separate future execution integration.
+
+### Disable the trial
+
+Set `predheat.joint_planning: false` **and restore** the previous
+`predheat.heat_energy$external` entry in `load_forecast` together. This restores
+ordinary forecast accounting. Disabling only the flag after removing that source
+would leave heating missing from the forecast. No live controls are migrated by
+installing this app version.
 
 ![image](https://github.com/springfall2008/predbat_addon/assets/48591903/50580da1-5110-4711-b740-1c14cc103835)
 
@@ -42,7 +113,7 @@ If you want to buy me a beer then please use Paypal - [tdlj@tdlj.net](mailto:tdl
 
 * Click out of the repository list and refresh the page
 * Scroll down and find BatPred Dev, click on it and click 'Install'
-* Once installed you can click start, it will download the combined `ha/additional-loads-all` branch from the Scholdan dev fork and start it running
+* Once installed you can click start; it downloads this app version's pinned combined/preview source and starts it running
 * Predbat will error out as you have a Template configuration
 * Navigate to the `batpred-dev` add-on config directory in Home Assistant file editor or via a Samba/SSH mount
 * Edit/replace the `apps.yaml` with the correct completed one as per Predbat documentation
@@ -69,8 +140,8 @@ Predbat can be run on a seperate machine also, you will need a MacOS with Python
 
 * Download the contents of 'https://github.com/Scholdan/predbat_addon/tree/main/batpred-dev' onto your machine
 * You should see Dockerfile.standalone and rootfs directories
-* Download *.py from Predbat repo (https://github.com/Scholdan/batpred/blob/ha/additional-loads-all/apps/predbat/predbat.py) and place the code into rootfs
-* Download apps.yaml from Predbat repo (https://github.com/Scholdan/batpred/blob/ha/additional-loads-all/apps/predbat/config/apps.yaml), place it into rootfs and edit it as per the Predbat documentation
+* Download *.py from the [pinned Predbat revision](https://github.com/Scholdan/batpred/tree/ece34c1f932c89688c100a83f93586720cae806a/apps/predbat) and place the code into rootfs
+* Download apps.yaml from that revision's config directory, place it into rootfs and edit it as per the Predbat documentation
 * Add `ha_url` / `ha_key` settings into `apps.yaml`.
   * The `ha_url` must be your Home Assistant machine e.g. http://homeassistant.local:8123
   * The `ha_key` must be the persistant key you can generate in Home Assistant in your user/security section

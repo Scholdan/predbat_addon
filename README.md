@@ -3,14 +3,18 @@ BatPred Dev Home Assistant App
 
 This app can be used with Home Assistant to run the Scholdan BatPred dev fork without AppDaemon.
 
-BatPred Dev downloads the combined **A+B+C testing build** from
-[`Scholdan/batpred:ha/additional-loads-all`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-all)
-on every add-on startup. This keeps named fixed loads, flexible scheduling and the draft metered-load filtering together while their PRs are reviewed separately.
+BatPred Dev **1.7.0-dev.7** downloads a pinned, tested revision of
+[`Scholdan/batpred:ha/additional-loads-joint-heat-preview`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-preview).
+It retains the combined **A+B+C testing build** (named fixed loads, flexible
+scheduling and metered-load filtering) and adds the opt-in joint heating/battery
+planning preview from upstream PR #6003, with Climate Scheduler heat/off support.
+The preview is disabled by default and does not execute its recommendations.
 
-The fork's `main` branch now contains only the fixed-load foundation. To refresh
-the combined build, update/restart **BatPred Dev** rather than selecting an
-upstream release in Predbat's own update dropdown. Existing `apps.yaml` and
-`secrets.yaml` files are preserved.
+The fork's `main` branch contains only the fixed-load foundation. Update
+**BatPred Dev** to install a new tested revision; restarting the same dev app
+version reloads the same pinned code. Do not select an upstream release in
+Predbat's own update dropdown to install this preview. Existing `apps.yaml` and
+`secrets.yaml` files are preserved. See [the trial instructions](batpred-dev/DOCS.md#joint-heating-preview-trial).
 
 The code here can also be used to run Predbat outside Home Assistant (but still talking to Home Assistant)
 
