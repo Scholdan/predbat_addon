@@ -7,7 +7,7 @@ print("Bootstrap Predbat")
 
 root = "/config"
 batpred_repository = "Scholdan/batpred"
-batpred_revision = "ece34c1f932c89688c100a83f93586720cae806a"
+batpred_revision = "f5b23889c8ea247f2c5d6233df22c7fe94474897"
 batpred_build = "ha/additional-loads-joint-heat-preview"
 
 

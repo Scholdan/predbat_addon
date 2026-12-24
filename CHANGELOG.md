@@ -1,5 +1,11 @@
 # Predbat_addon CHANGELOG
 
+## 1.7.1-dev.8
+
+- Sync the App base with upstream Predbat App 1.7.1, including `aiofiles` in the standalone image.
+- Pin the combined additional-load and joint-heating preview to its newly tested source revision.
+- Label air-source and ground-source systems generically as **Heat pump** in the power flow and Overview.
+
 ## 1.7.0-dev.7
 
 - Add the joint heating/battery planning preview from upstream PR #6003 on top of the combined A+B+C source branch.

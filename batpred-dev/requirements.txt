@@ -1,6 +1,7 @@
 pytz
 requests
 pyyaml
+aiofiles
 aiohttp
 aiomqtt
 Jinja2
@@ -10,5 +11,3 @@ numpy==2.3.5
 prometheus-client
 protobuf
 pvlib
-aiofiles
-aiohttp
