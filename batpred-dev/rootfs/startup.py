@@ -7,8 +7,8 @@ print("Bootstrap Predbat")
 
 root = "/config"
 batpred_repository = "Scholdan/batpred"
-batpred_revision = "f5b23889c8ea247f2c5d6233df22c7fe94474897"
-batpred_build = "ha/additional-loads-joint-heat-preview"
+batpred_revision = "0d7845b4651c073212fb48844ff419afda9b68af"
+batpred_build = "ha/additional-loads-joint-heat-rebased"
 
 
 def copy_tree_contents(source, target, skip_files=None, skip_dirs=None):

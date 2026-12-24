@@ -68,7 +68,7 @@ class StartupTests(unittest.TestCase):
             self.assertEqual((root / "additional_load.py").read_text(), "fixed and flexible loads\n")
             for module in ("predheat_model", "predheat_battery", "predheat_joint", "predheat_shadow"):
                 self.assertEqual((root / (module + ".py")).read_text(), "preview module\n")
-            self.assertEqual((root / "git_version.txt").read_text(), f"ha/additional-loads-joint-heat-preview {REVISION[:12]}\n")
+            self.assertEqual((root / "git_version.txt").read_text(), f"ha/additional-loads-joint-heat-rebased {REVISION[:12]}\n")
             self.assertEqual((root / "apps.yaml").read_text(), "template config\n")
             self.assertEqual((root / "secrets.yaml").read_text(), "template secrets\n")
             self.assertFalse((root / "unzip").exists())

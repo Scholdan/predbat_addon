@@ -1,5 +1,12 @@
 # Predbat_addon CHANGELOG
 
+## 1.7.1-dev.9
+
+- Rebase flexible additional-load scheduling and the joint-heating preview onto current upstream Predbat.
+- Use upstream `load_exclude_energy` instead of the superseded draft metered-load filter.
+- Preserve site-import car recapping and car-cancellation context for native and shadow heating plans.
+- Include the generic **Heat pump** label and Overview's automatic published-PV-forecast fallback.
+
 ## 1.7.1-dev.8
 
 - Sync the App base with upstream Predbat App 1.7.1, including `aiofiles` in the standalone image.

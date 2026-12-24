@@ -4,25 +4,25 @@ This app can be used with Home Assistant to run the Scholdan BatPred dev fork wi
 
 ## Development source
 
-BatPred Dev **1.7.1-dev.8** downloads a pinned revision of
-[`Scholdan/batpred:ha/additional-loads-joint-heat-preview`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-preview)
-at startup. It retains the combined testing build containing:
+BatPred Dev **1.7.1-dev.9** downloads a pinned revision of
+[`Scholdan/batpred:ha/additional-loads-joint-heat-rebased`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-rebased)
+at startup. It contains:
 
-- A: named fixed load forecasts.
-- B: draft metered appliance subtraction.
-- C: flexible load scheduling.
+- Named fixed load forecasts from upstream Predbat.
+- Flexible load scheduling.
+- Upstream `load_exclude_energy`, which supersedes the earlier draft metered-load filtering.
 - The opt-in joint heating/battery planning preview from upstream PR #6003.
 
 These features have separate review PRs, but this add-on continues to run the
 combined build. The fork's `main` branch contains A only.
 
 After refreshing the app repository in Home Assistant, install **BatPred Dev
-1.7.1-dev.8**. The startup download URL contains the pinned commit, and Predbat's
-version includes `ha/additional-loads-joint-heat-preview` and its short revision.
+1.7.1-dev.9**. The startup download URL contains the pinned commit, and Predbat's
+version includes `ha/additional-loads-joint-heat-rebased` and its short revision.
 Restarting this app version uses the same revision. Your existing `apps.yaml` and
 `secrets.yaml` are retained, and the preview stays off until explicitly enabled.
 The tested source revision is
-[`f5b23889c8ea247f2c5d6233df22c7fe94474897`](https://github.com/Scholdan/batpred/commit/f5b23889c8ea247f2c5d6233df22c7fe94474897).
+[`0d7845b4651c073212fb48844ff419afda9b68af`](https://github.com/Scholdan/batpred/commit/0d7845b4651c073212fb48844ff419afda9b68af).
 
 This bootstrap source is separate from Predbat's in-app release selector. Use
 the add-on update/restart path to refresh the combined build; selecting a
@@ -140,7 +140,7 @@ Predbat can be run on a seperate machine also, you will need a MacOS with Python
 
 * Download the contents of 'https://github.com/Scholdan/predbat_addon/tree/main/batpred-dev' onto your machine
 * You should see Dockerfile.standalone and rootfs directories
-* Download *.py from the [pinned Predbat revision](https://github.com/Scholdan/batpred/tree/f5b23889c8ea247f2c5d6233df22c7fe94474897/apps/predbat) and place the code into rootfs
+* Download *.py from the [pinned Predbat revision](https://github.com/Scholdan/batpred/tree/0d7845b4651c073212fb48844ff419afda9b68af/apps/predbat) and place the code into rootfs
 * Download apps.yaml from that revision's config directory, place it into rootfs and edit it as per the Predbat documentation
 * Add `ha_url` / `ha_key` settings into `apps.yaml`.
   * The `ha_url` must be your Home Assistant machine e.g. http://homeassistant.local:8123

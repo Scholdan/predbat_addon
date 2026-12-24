@@ -3,11 +3,12 @@ BatPred Dev Home Assistant App
 
 This app can be used with Home Assistant to run the Scholdan BatPred dev fork without AppDaemon.
 
-BatPred Dev **1.7.1-dev.8** downloads a pinned, tested revision of
-[`Scholdan/batpred:ha/additional-loads-joint-heat-preview`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-preview).
-It retains the combined **A+B+C testing build** (named fixed loads, flexible
-scheduling and metered-load filtering) and adds the opt-in joint heating/battery
-planning preview from upstream PR #6003, with Climate Scheduler heat/off support.
+BatPred Dev **1.7.1-dev.9** downloads a pinned, tested revision of
+[`Scholdan/batpred:ha/additional-loads-joint-heat-rebased`](https://github.com/Scholdan/batpred/tree/ha/additional-loads-joint-heat-rebased).
+It layers flexible additional-load scheduling and the opt-in joint
+heating/battery planning preview onto current upstream Predbat. Metered appliance
+exclusions use upstream's broader `load_exclude_energy` implementation.
+The preview retains Climate Scheduler heat/off support.
 The preview is disabled by default and does not execute its recommendations.
 This build also labels air-source and ground-source systems generically as
 **Heat pump** in the power flow and Overview.
